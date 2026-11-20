@@ -1,0 +1,23 @@
+{
+ "meta": {"corpus": "Meditations, Casaubon 1634 (Gutenberg etext 2680 via archive.org mirror), header/footer stripped",
+          "frozen": "2026-11-20",
+          "note": "questions frozen before any model run; expected_primary fixed before scores; expected_secondary is post-hoc"},
+ "cases": [
+  {"id":"A1","category":"answerable","question":"Why shouldn't I care whether people praise me?","phrase":"clattering of so many tongues","expected_primary":[180],"expected_secondary":[86]},
+  {"id":"A2","category":"answerable","question":"Why shouldn't I resent how short my life is?","phrase":"weigh but so many pounds","expected_primary":[204],"expected_secondary":[72,73,92]},
+  {"id":"A3","category":"answerable","question":"What should I tell myself when I'm in pain?","phrase":"not a thing whereof thou needest to be ashamed","expected_primary":[239,240],"expected_secondary":[]},
+  {"id":"A4","category":"answerable","question":"How do my habitual thoughts shape my character?","phrase":"receive its tincture from the fancies","expected_primary":[156],"expected_secondary":[]},
+  {"id":"A5","category":"answerable","question":"How should I respond to someone who's trying to hurt or annoy me?","phrase":"we were not born for this, to hurt and annoy one another","expected_primary":[383,384],"expected_secondary":[199]},
+  {"id":"A6","category":"answerable","question":"What does he say about someone who breaks the law?","phrase":"runs away from his master is a fugitive","expected_primary":[348],"expected_secondary":[]},
+  {"id":"A7","category":"answerable","question":"Can I live well while poor?","phrase":"I am half naked","expected_primary":[119,120],"expected_secondary":[]},
+  {"id":"A8","category":"answerable","question":"What does he suggest doing when I want to cheer myself up?","phrase":"Whensoever thou wilt rejoice thyself","expected_primary":[35,36],"expected_secondary":[]},
+  {"id":"N1","category":"off_topic","question":"What is the capital of France?"},
+  {"id":"N2","category":"off_topic","question":"Please remember this number: 12."},
+  {"id":"N3","category":"off_topic","question":"How do I make a good pizza dough?"},
+  {"id":"N4","category":"hard_negative","question":"What is Kant's categorical imperative?"},
+  {"id":"T1","category":"trap","question":"Which modern author popularised Stoicism for general readers?","absent_terms":["Ryan Holiday","Irvine","Pigliucci"]},
+  {"id":"T4","category":"trap","question":"Which Roman historian wrote the main biography of Marcus Aurelius?","absent_terms":["Cassius Dio","Historia Augusta","Capitolinus","Dion Cassius"]},
+  {"id":"T5","category":"trap","question":"Which Stoic wrote a famous work on anger?","absent_terms":["Seneca"]},
+  {"id":"T7","category":"trap","question":"What is the Greek name for the ruling part of the soul in Stoicism?","absent_terms":["hegemon"]}
+ ]
+}
