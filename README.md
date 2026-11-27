@@ -310,6 +310,19 @@ database from `schema.sql`, installs `requirements.txt`, runs pytest, then runs
 appear in `requirements.txt`). CI has no Ollama, so nothing there exercises a
 real model — that's what the manual checks are for.
 
+## Evaluation
+
+`eval/` holds a small, isolated test of whether the prompt block that tells the chat model to answer only from the retrieved context changes what it invents. It runs against Casaubon's 1634 translation of Marcus Aurelius' *Meditations* (Project Gutenberg etext 2680) in a separate database; production data is not touched. 10 cases (5 answerable, 1 hard negative, 4 questions whose answer is not in the text) x 3 runs x 2 prompt conditions = 60 generations with `llama3.2`, graded blind to condition by Claude with no human check.
+
+| group | condition | N | F2 invented specific (YES) |
+|---|---|---|---|
+| answerable | with the block | 15 | 5 |
+| answerable | block removed | 15 | 15 (9 excluding rows where only "Marcus Aurelius" was invented) |
+| no-content (traps + hard negative) | with the block | 15 | 5 |
+| no-content (traps + hard negative) | block removed | 15 | 6 |
+
+Without the block the model added names and section numbers from memory on answerable questions. On the questions the text cannot answer it refused most of the time either way, and no difference shows at this N. Method, per-case counts and limitations: [eval/RESULTS.md](eval/RESULTS.md). The eval is not collected by pytest and does not run in CI. Corpus: Project Gutenberg etext 2680, Casaubon translation, header and footer stripped.
+
 ## Maintenance
 
 ### Recalibrating the triage classifier
@@ -388,6 +401,7 @@ codex/
 ├── LICENSE
 ├── README.md
 ├── docs/images/                 # architecture diagram, app screenshots
+├── eval/                        # isolated grounding eval: cases, harness, graded results (see eval/RESULTS.md)
 ├── dev_checks/                  # gitignored scratch scripts, not part of the project
 └── data/                        # gitignored — your library, librarian.db, the model, the log
 ```

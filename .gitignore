@@ -8,5 +8,3 @@ BUILD-JOURNAL.md
 .env
 ci_sim/
 eval/data/
-eval/outputs_blind.jsonl
-eval/key.jsonl

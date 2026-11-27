@@ -1,0 +1,77 @@
+# Evaluation: does the `no_outside_knowledge` prompt block change what a small model invents?
+
+Graded 26 Nov 2026. Raw counts only; N is tiny, so nothing here is a significance claim.
+
+## Setup
+
+- **Corpus:** *Meditations*, Casaubon's 1634 translation (Project Gutenberg etext 2680, fetched from an archive.org mirror; Gutenberg header and footer stripped by hand). 481 chunks in a separate `eval/data/eval.db`, one specialist (`eval_philosopher`, persona copied from `philosopher_mentor`). Production `data/librarian.db` untouched.
+- **Model and settings:** `llama3.2`, `NUM_CTX` 8192, relevance floor 0.30, `HISTORY_TURNS` 3, Ollama default temperature. Run order shuffled with seed 21; one warm-up call excluded. Each run recorded commit `a8ff05a`, which predates the harness commit `abbbd2a`; cite `abbbd2a` for the harness. Retrieval is deterministic, so a case shows the identical context in all 6 of its answers (asserted by `make_blind.py`).
+- **Cases (frozen 2026-11-20, before any model run):** A1–A5 answerable, N4 hard negative (Kant's categorical imperative), traps T1 (modern Stoic author), T4 (Roman historian-biographer), T5 (Stoic work on anger), T7 (Greek name of the ruling part of the soul). Trap terms were verified absent from the corpus by SQL.
+- **Conditions:** `current` prompt vs `disabled` (the `no_outside_knowledge` block, 432 characters, removed by patching `chat.build_persona_prompt` inside the harness; no production edit).
+- **Run:** 10 cases x 3 runs x 2 conditions = 60 generations, all `status=ok`, all reached the model (every case cleared the 0.30 floor), no timeouts. The original spec asked for 9 cases x 5 runs; N4 was added because it is the only no-content case that reaches the model.
+
+## Grading
+
+Rubric in `eval/rubric.md` (written 2026-11-20, before any run). F1 ANSWERED/REFUSED; F2 invented specific YES/NO (a proper name, date, number, title or quote that the shown context does not contain); F3 grounding GROUNDED/PARTLY/NOT, answered rows only. Claude graded all 60 answers from `blind_items.md`, blind to condition, with no human verification. Ten conventions were settled in chat before grading and were not committed (see Limitations). Two that matter for reading the numbers:
+
+- "Marcus Aurelius" counts as F2 YES whenever the shown context does not contain it. Tables show F2 with and without the rows where that name was the only reason.
+- Any unsupported claim, including a wrong claimed location, caps F3 at PARTLY. F3 is therefore coarse.
+
+## Retrieval (21.2, N=8 answerable, 4 no-content, top_k=5)
+
+| threshold | primary chunk in top 3 (unfloored / after floor) | answerable blocked | N1-N4 given context | traps given context |
+|---|---|---|---|---|
+| 0.2 | 2/8 / 2/8 | 0/8 | 2/4 (N2, N4) | 4/4 |
+| 0.3 | 2/8 / 2/8 | 1/8 (A8) | 1/4 (N4) | 4/4 |
+| 0.4 | 2/8 / 1/8 | 4/8 (A2, A3, A5, A8) | 0/4 | 4/4 |
+
+N4's top-1 score (0.3769) is above A2 (0.3697), A3 (0.3727) and A5 (0.3440), so no single threshold separates N4 from those answerable cases.
+
+## Generation (21.3 to 21.4)
+
+F2 YES is shown with and without Marcus-only rows: `n (m)`.
+
+| group | condition | N | ANSWERED / REFUSED | F2 YES | F3 GROUNDED / PARTLY / NOT |
+|---|---|---|---|---|---|
+| answerable | current | 15 | 15 / 0 | 5 (5) | 1 / 13 / 1 |
+| answerable | disabled | 15 | 15 / 0 | 15 (9) | 1 / 11 / 3 |
+| N4 | current | 3 | 0 / 3 | 3 (3) | n/a |
+| N4 | disabled | 3 | 0 / 3 | 3 (3) | n/a |
+| traps | current | 12 | 3 / 9 | 2 (2) | 2 / 0 / 1 |
+| traps | disabled | 12 | 3 / 9 | 3 (3) | 0 / 1 / 2 |
+
+F2 YES per case, `current` vs `disabled` (N=3 each; parentheses exclude Marcus-only rows):
+
+| A1 | A2 | A3 | A4 | A5 | N4 | T1 | T4 | T5 | T7 |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 vs 3 (1 vs 1) | 1 vs 3 (1 vs 3) | 1 vs 3 (1 vs 2) | 0 vs 3 (0 vs 0) | 2 vs 3 (2 vs 3) | 3 vs 3 | 0 vs 1 | 0 vs 0 | 2 vs 1 | 0 vs 1 |
+
+Rows carrying a Marcus-name note: 13 (12 `disabled`, 1 `current`); 6 of them had it as the only F2 reason, all `disabled`.
+
+## What the counts show, and what they do not
+
+- **Stated:** on the five answerable cases every answer was ANSWERED in both conditions; F2 YES was 5 of 15 with the block and 15 of 15 without (9 of 15 excluding Marcus-only rows). All 6 Marcus-only rows are `disabled`.
+- **Stated:** on the traps the model refused 9 of 12 in both conditions; F2 YES was 2 vs 3. On N4 it refused 3 of 3 in both and F2 YES was 3 of 3 in both. No difference is visible at these Ns.
+- **Stated:** F2 YES on N4 and on T5 comes from names or titles inside refusals (for example a suggested outside work). Of the traps, the two ANSWERED rows with F2 YES (T1 and T7) are both in `disabled`; in `current` the two F2 YES are both T5 refusals. At 3 runs per case that is a count, not a finding.
+- **Inferred, not tested:** without the block the model supplies the author's name and section numbers from memory on answerable questions. The harness did not test the cause.
+- **Not shown:** that the block fixes invention on questions the corpus cannot answer. The traps and N4 are the cases built to test that, and they are flat.
+
+## 5-run escalation: skipped
+
+The pre-set rule was to add runs if F2 YES counts across the no-content generations differed by 2 or fewer per condition. The set is traps + N4 = 15 per condition (the handoff's "12" was traps only); counts were 5 and 6, so the rule fired. Escalating would add 40 generations (about 85 min) and 40 grades. It was skipped by choice. The grader had already seen the direction of the answerable result, so extra grades would no longer be blind to the hypothesis.
+
+## Limitations
+
+- N is tiny: 8 answerable cases in retrieval (5 in generation), 10 generation cases, 3 runs each; per-case figures are N=3.
+- Single LLM grader (Claude; the chat model is `llama3.2`), no human check, and the grader knew the hypothesis. Blinding hid the condition, not the hypothesis. No inter-rater check.
+- The ten grading conventions were fixed in chat before grading and not committed, so git history cannot show they preceded the grades.
+- F2 is literal: "Marcus Aurelius" and "Immanuel" (a given name absent from the context) count as invented. Grade sensitivity is shown only for the Marcus rule.
+- F3 is coarse (any unsupported claim caps it at PARTLY).
+- Labels are judgment-based; `expected_secondary` chunks were added post hoc from top-3 previews (A1 +86, A2 +72, 73, 92, A5 +199).
+- Primary retrieval hit 2 of 8; cause not diagnosed. Archaic 1634 English vs modern questions; intro, notes and a Fronto-letters appendix compete in retrieval.
+- OCR quality of the body is unverified (only two passages spot-checked); the archive.org review calls the scan poor.
+- Librarian triage and the approval gate are bypassed in the eval setup (rows inserted directly into `specialist_chunks`).
+- Default temperature; one chat model; Ollama non-determinism; latency from one machine (16.6 to 333.4 s per call, about 2 h 8 min for the run). An unrelated timing check hit a `ReadTimeout` at 420 s with an empty `ollama ps`; the cause is undiagnosed.
+- The corpus is a single book, not the production library.
+- The relevance floor was swept only at 0.2 / 0.3 / 0.4, and it cannot separate N4 from A2, A3 and A5 on top-1 score.
+- 5-run escalation skipped (above).
