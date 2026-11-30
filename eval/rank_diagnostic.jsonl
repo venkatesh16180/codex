@@ -1,0 +1,8 @@
+{"id": "A1", "q_rank": 87, "q_score": 0.2617, "top1_score": 0.5338, "phrase_rank": 1, "phrase_score": 0.4613, "top5": [212, 199, 86, 152, 200], "top5_regions": "BBBBB"}
+{"id": "A2", "q_rank": 51, "q_score": 0.2823, "top1_score": 0.3697, "phrase_rank": 1, "phrase_score": 0.2998, "top5": [72, 73, 92, 71, 129], "top5_regions": "BBBBB"}
+{"id": "A3", "q_rank": 2, "q_score": 0.3362, "top1_score": 0.3727, "phrase_rank": 9, "phrase_score": 0.3931, "top5": [226, 240, 457, 264, 318], "top5_regions": "BBIBB"}
+{"id": "A4", "q_rank": 153, "q_score": 0.2754, "top1_score": 0.4359, "phrase_rank": 86, "phrase_score": 0.1667, "top5": [82, 77, 340, 37, 220], "top5_regions": "BBBBB"}
+{"id": "A5", "q_rank": 24, "q_score": 0.1854, "top1_score": 0.344, "phrase_rank": 8, "phrase_score": 0.3595, "top5": [199, 425, 58, 427, 169], "top5_regions": "BIBIB"}
+{"id": "A6", "q_rank": 2, "q_score": 0.3491, "top1_score": 0.4277, "phrase_rank": 2, "phrase_score": 0.3742, "top5": [357, 348, 358, 26, 426], "top5_regions": "BBBFI"}
+{"id": "A7", "q_rank": 45, "q_score": 0.2452, "top1_score": 0.4467, "phrase_rank": 7, "phrase_score": 0.1888, "top5": [459, 230, 100, 322, 52], "top5_regions": "IBBBB"}
+{"id": "A8", "q_rank": 72, "q_score": 0.1537, "top1_score": 0.2666, "phrase_rank": 102, "phrase_score": 0.386, "top5": [430, 442, 116, 20, 212], "top5_regions": "IIBFB"}

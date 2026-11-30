@@ -27,6 +27,30 @@ Rubric in `eval/rubric.md` (written 2026-11-20, before any run). F1 ANSWERED/REF
 
 N4's top-1 score (0.3769) is above A2 (0.3697), A3 (0.3727) and A5 (0.3440), so no single threshold separates N4 from those answerable cases.
 
+## Retrieval diagnosis (run after the 21.5 commit)
+
+N=8 answerable questions, all 481 chunks ranked with `eval/rank_diagnostic.py`; label and word-piece checks in `eval/phrase_locate.py` and `eval/token_check.py`.
+
+| case | primary rank (question) | primary rank (its own phrase as query) | question score vs top-1 |
+|---|---|---|---|
+| A1 | 87 | 1 | 0.262 vs 0.534 |
+| A2 | 51 | 1 | 0.282 vs 0.370 |
+| A3 | 2 | 9 | 0.336 vs 0.373 |
+| A4 | 153 | 86 | 0.275 vs 0.436 |
+| A5 | 24 | 8 | 0.185 vs 0.344 |
+| A6 | 2 | 2 | 0.349 vs 0.428 |
+| A7 | 45 | 7 | 0.245 vs 0.447 |
+| A8 | 72 | 102 | 0.154 vs 0.267 |
+
+- **Stated:** the median question rank is 48 of 481. The primary chunk is in the top 5 for A3 and A6 only, so among the generation cases (A1 to A5) only A3 had it in the context the model saw.
+- **Stated:** every phrase lies inside its expected primary chunk(s), so the labels are not the problem. Using the phrase as the query, the primary ranks 9th or better for 6 of 8 cases (A1, A2, A3, A5, A6, A7).
+- **Stated:** 9 of 40 top-5 slots were outside the body (front matter or the introduction and appendix) and none came from the notes, so crowding is minor.
+- **Stated:** 31 of 481 chunks exceed MiniLM's 256 word-piece limit (median 231, 90th percentile 249, maximum 379). The phrase falls inside the first 256 for 9 of the 10 expected primary chunks. The exception is chunk 35 (A8), whose neighbour chunk 36 holds the phrase inside the window and still ranks 102 for it. Truncation is therefore not the main cause.
+- **Inferred, not tested:** for A1, A2, A5 and A7 the phrase ranks far better than the question, which fits a gap between modern question wording and 1634 wording. The questions were not reworded to test it.
+- **Unexplained:** A4 and A8 rank 86 and 102 even with their own verbatim phrase inside the window. A candidate is dilution of a short phrase inside a chunk of about 1000 characters; it was not tested.
+- **Not done:** no rewording, no change of chunk size, no hybrid or reranked retrieval, and the production library was not checked for the 256 limit.
+- **Inferred:** because the primary passage was rarely in the model's context, the F3 counts for answerable questions describe what the model did with neighbouring passages, not with the passage the question was written for.
+
 ## Generation (21.3 to 21.4)
 
 F2 YES is shown with and without Marcus-only rows: `n (m)`.
@@ -68,7 +92,7 @@ The pre-set rule was to add runs if F2 YES counts across the no-content generati
 - F2 is literal: "Marcus Aurelius" and "Immanuel" (a given name absent from the context) count as invented. Grade sensitivity is shown only for the Marcus rule.
 - F3 is coarse (any unsupported claim caps it at PARTLY).
 - Labels are judgment-based; `expected_secondary` chunks were added post hoc from top-3 previews (A1 +86, A2 +72, 73, 92, A5 +199).
-- Primary retrieval hit 2 of 8; cause not diagnosed. Archaic 1634 English vs modern questions; intro, notes and a Fronto-letters appendix compete in retrieval.
+- Primary retrieval hit 2 of 8. Partly diagnosed (see Retrieval diagnosis): labels and truncation are ruled out as main causes, a wording gap is inferred for four cases, and A4 and A8 are unexplained. Intro, notes and a Fronto-letters appendix compete in retrieval, though only 9 of 40 top-5 slots fell outside the body.
 - OCR quality of the body is unverified (only two passages spot-checked); the archive.org review calls the scan poor.
 - Librarian triage and the approval gate are bypassed in the eval setup (rows inserted directly into `specialist_chunks`).
 - Default temperature; one chat model; Ollama non-determinism; latency from one machine (16.6 to 333.4 s per call, about 2 h 8 min for the run). An unrelated timing check hit a `ReadTimeout` at 420 s with an empty `ollama ps`; the cause is undiagnosed.
