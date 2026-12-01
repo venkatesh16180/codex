@@ -22,7 +22,11 @@ assert not ({r['gid'] for r in orig} & {r['gid'] for r in extra}), 'ids overlap'
 assert all(r['f1'] in ('ANSWERED', 'REFUSED') for r in extra), 'extra grades are not all filled in'
 def runs_per_case(rows):
     c = Counter((r['cond'], r['case']) for r in rows); return set(c.values())
-assert runs_per_case(orig) == {3} and runs_per_case(extra) == {2}, (runs_per_case(orig), runs_per_case(extra))
+assert runs_per_case(orig) == {3} and runs_per_case(extra) <= {1, 2}, (runs_per_case(orig), runs_per_case(extra))
+extra_all = [json.loads(l) for l in open('eval/gen_results_extra.jsonl', encoding='utf-8')]
+timeouts = [(r['case'], r['run'], r['condition']) for r in extra_all if r['status'] != 'ok']
+assert len(extra) + len(timeouts) == 20, f'{len(extra)} graded + {len(timeouts)} timeouts != 20'
+print('not graded (timeout, not retried):', timeouts or 'none')
 merged = orig + extra
 conds = sorted({r['cond'] for r in merged})
 
