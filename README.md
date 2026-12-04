@@ -312,7 +312,7 @@ real model — that's what the manual checks are for.
 
 ## Evaluation
 
-`eval/` holds a small, isolated test of whether the prompt block that tells the chat model to answer only from the retrieved context changes what it invents. It runs against Casaubon's 1634 translation of Marcus Aurelius' *Meditations* (Project Gutenberg etext 2680) in a separate database; production data is not touched. 10 cases (5 answerable, 1 hard negative, 4 questions whose answer is not in the text) x 3 runs x 2 prompt conditions = 60 generations with `llama3.2`, graded blind to condition by Claude with no human check.
+`eval/` holds a small, isolated test of whether the prompt block that tells the chat model to answer only from the retrieved context changes what it invents. It runs against Casaubon's 1634 translation of Marcus Aurelius' *Meditations* (Project Gutenberg etext 2680) in a separate database; production data is not touched. 10 cases (5 answerable, 1 hard negative, 4 questions whose answer is not in the text) x 3 runs x 2 prompt conditions = 60 generations with `llama3.2`, graded blind to condition by Claude. A 12-row human spot check followed.
 
 | group | condition | N | F2 invented specific (YES) |
 |---|---|---|---|
@@ -321,7 +321,7 @@ real model — that's what the manual checks are for.
 | no-content (traps + hard negative) | with the block | 15 | 5 |
 | no-content (traps + hard negative) | block removed | 15 | 6 |
 
-Without the block the model added names and section numbers from memory on answerable questions. On the questions the text cannot answer it refused most of the time either way, and no difference shows at this N. Method, per-case counts and limitations: [eval/RESULTS.md](eval/RESULTS.md). The eval is not collected by pytest and does not run in CI. Corpus: Project Gutenberg etext 2680, Casaubon translation, header and footer stripped.
+Without the block the model added names and section numbers from memory on answerable questions. On the questions the text cannot answer it refused most of the time either way, and no difference shows at this N (table: runs 1-3). The human spot check agreed with the LLM grader on F2 in 4 of 12 rows; two more runs of the no-content cases, graded by a second LLM grader, are reported as separate sets. Method, per-case counts and limitations: [eval/RESULTS.md](eval/RESULTS.md). The eval is not collected by pytest and does not run in CI. Corpus: Project Gutenberg etext 2680, Casaubon translation, header and footer stripped.
 
 ## Maintenance
 

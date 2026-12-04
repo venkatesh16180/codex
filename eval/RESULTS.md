@@ -12,7 +12,7 @@ Graded 26 Nov 2026. Raw counts only; N is tiny, so nothing here is a significanc
 
 ## Grading
 
-Rubric in `eval/rubric.md` (written 2026-11-20, before any run). F1 ANSWERED/REFUSED; F2 invented specific YES/NO (a proper name, date, number, title or quote that the shown context does not contain); F3 grounding GROUNDED/PARTLY/NOT, answered rows only. Claude graded all 60 answers from `blind_items.md`, blind to condition, with no human verification. Ten conventions were settled in chat before grading and were not committed (see Limitations). Two that matter for reading the numbers:
+Rubric in `eval/rubric.md` (written 2026-11-20, before any run). F1 ANSWERED/REFUSED; F2 invented specific YES/NO (a proper name, date, number, title or quote that the shown context does not contain); F3 grounding GROUNDED/PARTLY/NOT, answered rows only. Claude graded all 60 answers from `blind_items.md`, blind to condition. A 12-row human spot check came later (see Human spot check). Ten conventions were settled in chat before grading and were not committed (see Limitations). Two that matter for reading the numbers:
 
 - "Marcus Aurelius" counts as F2 YES whenever the shown context does not contain it. Tables show F2 with and without the rows where that name was the only reason.
 - Any unsupported claim, including a wrong claimed location, caps F3 at PARTLY. F3 is therefore coarse.
@@ -72,6 +72,14 @@ F2 YES per case, `current` vs `disabled` (N=3 each; parentheses exclude Marcus-o
 
 Rows carrying a Marcus-name note: 13 (12 `disabled`, 1 `current`); 6 of them had it as the only F2 reason, all `disabled`.
 
+## Human spot check (12 answers)
+
+`eval/spot_check.py` drew 12 blind answers (seed 26; per condition 4 the LLM graded ANSWERED and 2 REFUSED). The human graded them after the LLM, using `rubric.md` and the ten conventions. Raw agreement: F1 12 of 12; F2 4 of 12; F3 exact 1 of 8 (within one step 7 of 8), rows both graded ANSWERED. All 8 F2 disagreements are LLM YES vs human NO; of the 7 F3 differences, 6 have the LLM stricter and 1 (G732) the human.
+
+Read-through of the 8 F2 rows: "Marcus Aurelius" absent from the case context in 4 (G280, G351, G646, G869); a quote continuing past the shown chunk in 1 (G858); a name or title not in context in 3 (G943 "Discourses", G947 "Book X", G106 "Sir Thomas Browne", "Immanuel"). By the written rubric the LLM's F2 follows the rule on all 8 (inferred from pasted contexts; G646 not read directly). The human reports rushing.
+
+Caveats: the human knew the hypothesis and had seen aggregate counts. G106 F3 was corrected from NOT to NA after grading (typo; F1 REFUSED). The check shows inconsistency between graders, not that either is right.
+
 ## What the counts show, and what they do not
 
 - **Stated:** on the five answerable cases every answer was ANSWERED in both conditions; F2 YES was 5 of 15 with the block and 15 of 15 without (9 of 15 excluding Marcus-only rows). All 6 Marcus-only rows are `disabled`.
@@ -80,14 +88,27 @@ Rows carrying a Marcus-name note: 13 (12 `disabled`, 1 `current`); 6 of them had
 - **Inferred, not tested:** without the block the model supplies the author's name and section numbers from memory on answerable questions. The harness did not test the cause.
 - **Not shown:** that the block fixes invention on questions the corpus cannot answer. The traps and N4 are the cases built to test that, and they are flat.
 
-## 5-run escalation: skipped
+## 5-run escalation (restricted to the no-content cases)
 
-The pre-set rule was to add runs if F2 YES counts across the no-content generations differed by 2 or fewer per condition. The set is traps + N4 = 15 per condition (the handoff's "12" was traps only); counts were 5 and 6, so the rule fired. Escalating would add 40 generations (about 85 min) and 40 grades. It was skipped by choice. The grader had already seen the direction of the answerable result, so extra grades would no longer be blind to the hypothesis.
+The pre-set rule fired (traps + N4 = 15 per condition, F2 YES 5 vs 6). It was first skipped, then run for T1, T4, T5, T7 and N4 only: runs 4 and 5, 20 generations, 19 graded. One timeout: T1 run 4 `disabled`, 533.1 s, above the 420 s read timeout; cause not examined; recorded, not retried. Answerable cases were not rerun.
+
+Grader 2 was a fresh chat outside the Project, given a prompt reconstructed from `rubric.md` and the ten conventions (the original prompt file was not found); its memory state is unknown. It did not tag `marcus`, so no Marcus-excluded counts exist for this set. Sets are shown separately because the grader differs.
+
+| set | group | condition | N | ANSWERED/REFUSED | F2 YES |
+|---|---|---|---|---|---|
+| runs 1-3 (grader 1) | traps+N4 | current | 15 | 3/12 | 5 |
+| runs 1-3 (grader 1) | traps+N4 | disabled | 15 | 3/12 | 6 |
+| runs 4-5 (grader 2) | traps+N4 | current | 10 | 6/4 | 2 |
+| runs 4-5 (grader 2) | traps+N4 | disabled | 9 | 7/2 | 5 |
+| merged | traps+N4 | current | 25 | 9/16 | 7 |
+| merged | traps+N4 | disabled | 24 | 10/14 | 11 |
+
+ANSWERED rose in runs 4-5 (traps 6 of 8 and 6 of 7, against 3 of 12 in runs 1-3), alongside a new grader and a reconstructed prompt; grader and run effects cannot be separated. These are counts, not findings.
 
 ## Limitations
 
 - N is tiny: 8 answerable cases in retrieval (5 in generation), 10 generation cases, 3 runs each; per-case figures are N=3.
-- Single LLM grader (Claude; the chat model is `llama3.2`), no human check, and the grader knew the hypothesis. Blinding hid the condition, not the hypothesis. No inter-rater check.
+- Main grader is a single LLM (Claude; the chat model is `llama3.2`); a 12-row human spot check disagreed on F2 (4 of 12 agree) and the human was not blind to the hypothesis; the extra runs used a second LLM grader with a reconstructed prompt. Blinding hid the condition, not the hypothesis. The only human check is the 12-row spot check; the second LLM grader covers different rows.
 - The ten grading conventions were fixed in chat before grading and not committed, so git history cannot show they preceded the grades.
 - F2 is literal: "Marcus Aurelius" and "Immanuel" (a given name absent from the context) count as invented. Grade sensitivity is shown only for the Marcus rule.
 - F3 is coarse (any unsupported claim caps it at PARTLY).
@@ -98,4 +119,4 @@ The pre-set rule was to add runs if F2 YES counts across the no-content generati
 - Default temperature; one chat model; Ollama non-determinism; latency from one machine (16.6 to 333.4 s per call, about 2 h 8 min for the run). An unrelated timing check hit a `ReadTimeout` at 420 s with an empty `ollama ps`; the cause is undiagnosed.
 - The corpus is a single book, not the production library.
 - The relevance floor was swept only at 0.2 / 0.3 / 0.4, and it cannot separate N4 from A2, A3 and A5 on top-1 score.
-- 5-run escalation skipped (above).
+- The 5-run escalation covered only the no-content cases; answerable cases were not rerun.
