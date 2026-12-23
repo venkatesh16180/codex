@@ -9,7 +9,8 @@ opt-in web-search fallback.
 
 Built to run on modest hardware (8GB RAM, no GPU). After a one-time model
 download at setup, nothing leaves the machine: the only network call at
-runtime is an opt-in web-search toggle in chat, off by default.
+runtime is an opt-in web-search toggle in chat, off by default. That describes
+the local app; the separate [cloud variant](#cloud-variant-in-progress-not-deployed) is the exception.
 
 ![Codex architecture](docs/images/architecture.svg)
 
@@ -285,6 +286,19 @@ found the LLM backend more accurate and many orders of magnitude slower; those
 figures predate later changes to the Librarian's input, so treat them as
 directional.
 
+## Cloud variant (in progress, not deployed)
+
+`cloud/` holds a second, separate way to run specialist chat: an AWS Lambda
+container that answers one question at a time, with no history, over a
+committed public-domain corpus (Casaubon's *Meditations*, the one used under
+Evaluation), and generates with Amazon Bedrock. Unlike the local app, it would
+send the question and the retrieved passages to AWS.
+
+It has not been deployed and has made no real Bedrock call. The `image`
+workflow builds the container and runs it with the Lambda emulator, without AWS
+credentials. The handler has no authentication yet. Triage, the approval gate
+and your own library stay local.
+
 ## Testing and CI
 
 ```bash
@@ -478,7 +492,8 @@ codex/
 Ollama (`qwen3:4b` for the Librarian, `llama3.2` for chat), sentence-transformers
 (`all-MiniLM-L6-v2`), SQLite, scikit-learn (the classifier backend), Streamlit
 (chat UI), FastAPI + uvicorn (the job API), pytest, GitHub Actions — all offline
-at runtime except the opt-in web-search toggle.
+at runtime in the local app except the opt-in web-search toggle. The cloud
+variant adds Docker, AWS Lambda and Amazon Bedrock (not yet deployed).
 
 ## License
 
