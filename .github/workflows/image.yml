@@ -1,0 +1,23 @@
+# .github/workflows/image.yml
+name: image
+on:
+  workflow_dispatch:
+  push:
+    paths: [Dockerfile, .dockerignore, 'cloud/**', persona.py, embeddings.py, config.py, requirements.txt, .github/workflows/image.yml]
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t codex-lambda .
+      - name: Image size (uncompressed)
+        run: docker images codex-lambda
+      - name: Start the emulator with a read-only filesystem, like Lambda
+        run: >
+          docker run -d --name codex -p 9000:8080 --read-only --tmpfs /tmp
+          -e CODEX_GEN_BACKEND=bedrock -e CODEX_BEDROCK_MODEL_ID=smoke-test-no-call
+          -e AWS_DEFAULT_REGION=us-east-1 -e AWS_EC2_METADATA_DISABLED=true
+          codex-lambda
+      - run: python3 cloud/smoke_image.py
+      - if: always()
+        run: docker logs codex

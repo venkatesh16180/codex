@@ -1,0 +1,8 @@
+# Allowlist: nothing enters the build context unless named here.
+*
+!cloud
+!persona.py
+!embeddings.py
+!config.py
+!requirements.txt
+**/__pycache__
